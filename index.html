@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Іди купатись</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2rem;
+      padding: 1.5rem;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, #aee8f7 0%, #4bc0e0 45%, #1a7fb5 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #ffffff;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 11vw, 7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin: 0;
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 18px rgba(0, 80, 120, 0.45);
+    }
+    #gullBtn {
+      position: relative;
+      z-index: 2;
+      padding: 1rem 1.9rem;
+      font-size: 1.15rem;
+      color: #14607f;
+      background: #ffffff;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 70, 110, 0.3);
+      transition: transform 0.1s ease, background 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #gullBtn:hover { background: #eaf9ff; }
+    #gullBtn:active { transform: scale(0.94); }
+
+    /* ---- Хвилі ---- */
+    .waves {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 38vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .waves svg { width: 200%; height: 100%; display: block; }
+    .wave1 { animation: drift 8s linear infinite; opacity: 0.5; }
+    .wave2 { animation: drift 12s linear infinite reverse; opacity: 0.7; }
+    .wave3 { animation: drift 16s linear infinite; opacity: 1; }
+    @keyframes drift {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .gull-emoji {
+      position: fixed;
+      top: 12%;
+      z-index: 2;
+      font-size: 2rem;
+      pointer-events: none;
+      animation: fly 6s ease-in-out forwards;
+    }
+    @keyframes fly {
+      0%   { transform: translate(-10vw, 0) scaleX(1); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translate(45vw, -6vh) scaleX(1); }
+      90%  { opacity: 1; }
+      100% { transform: translate(110vw, 3vh) scaleX(1); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>іди купатись 🏊‍♂️🌊</h1>
+  <button id="gullBtn">🐦 Чайки</button>
+
+  <div class="waves">
+    <svg class="wave1" viewBox="0 0 1440 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#ffffff" d="M0,100 C180,150 360,50 720,100 C1080,150 1260,50 1440,100 C1620,150 1800,50 2160,100 C2520,150 2700,50 2880,100 L2880,200 L0,200 Z"/>
+    </svg>
+    <svg class="wave2" viewBox="0 0 1440 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;bottom:0;">
+      <path fill="#bff0ff" d="M0,120 C240,60 480,160 720,120 C960,80 1200,160 1440,120 C1680,80 1920,160 2160,120 C2400,80 2640,160 2880,120 L2880,200 L0,200 Z"/>
+    </svg>
+    <svg class="wave3" viewBox="0 0 1440 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;bottom:0;">
+      <path fill="#7fd8f2" d="M0,150 C180,110 360,180 720,150 C1080,120 1260,180 1440,150 C1620,120 1800,180 2160,150 C2520,120 2700,180 2880,150 L2880,200 L0,200 Z"/>
+    </svg>
+  </div>
+
+  <script>
+    /* ---- Чайка пролітає ---- */
+    function flyGull() {
+      const g = document.createElement('div');
+      g.className = 'gull-emoji';
+      g.textContent = '🕊️';
+      g.style.top = (6 + Math.random() * 25) + '%';
+      document.body.appendChild(g);
+      setTimeout(() => g.remove(), 6100);
+    }
+
+    /* ---- Звук чайки (синтез) ---- */
+    let ctx = null;
+    function gullCry(startAt) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      const base = 900 + Math.random() * 500;
+      const t = startAt;
+      // характерний "виск" чайки — швидкий підйом і спад тону
+      osc.frequency.setValueAtTime(base * 0.55, t);
+      osc.frequency.linearRampToValueAtTime(base, t + 0.08);
+      osc.frequency.linearRampToValueAtTime(base * 0.75, t + 0.18);
+      osc.frequency.linearRampToValueAtTime(base * 1.05, t + 0.26);
+      osc.frequency.linearRampToValueAtTime(base * 0.5, t + 0.4);
+
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 1600;
+      filt.Q.value = 5;
+
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.15, t + 0.28);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+
+      osc.connect(filt).connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.45);
+    }
+
+    function seagulls() {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      // кілька криків поспіль
+      const n = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) gullCry(now + i * (0.45 + Math.random() * 0.25));
+      for (let i = 0; i < n; i++) setTimeout(flyGull, i * 300);
+    }
+
+    document.getElementById('gullBtn').addEventListener('click', seagulls);
+  </script>
+</body>
+</html>
